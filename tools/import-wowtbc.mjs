@@ -7,9 +7,11 @@ export const INDEX_PATH = '/warcraftforever/bis-list/';
 const CLASSES = new Set(['DRUID', 'HUNTER', 'MAGE', 'PALADIN', 'PRIEST', 'ROGUE', 'SHAMAN', 'WARLOCK', 'WARRIOR']);
 const PROFESSIONS = ['enchanting', 'leatherworking', 'engineering'];
 const ARCANUM_ITEMS = new Map([
+  [15340, 11622], [15389, 11642], [15391, 11643], [22840, 18329],
   [15397, 11645], [15400, 11646], [15402, 11647], [15404, 11648], [15406, 11649], [22844, 18330],
 ]);
 // Forever quest objectives: https://www.wowhead.com/forever/quest=4484 and quest=7484.
+// Other librams: https://db.icy-veins.com/wow-forever/quests/4482, /4463, /4481 and /7483.
 const LIBRAMS = {
   'Libram of Voracity': {
     questID: 4484, requiredGold: 30,
@@ -27,6 +29,42 @@ const LIBRAMS = {
       { id: 18335, name: 'Pristine Black Diamond', count: 1 },
       { id: 14344, name: 'Large Brilliant Shard', count: 4 },
       { id: 12753, name: 'Skin of Shadow', count: 2, bindOnPickup: true },
+    ],
+  },
+  'Libram of Tenacity': {
+    questID: 4482, requiredGold: 30,
+    requirements: [
+      { id: 11734, name: 'Libram of Tenacity', count: 1 },
+      { id: 11754, name: 'Black Diamond', count: 1 },
+      { id: 11753, name: 'Eye of Kajal', count: 1 },
+      { id: 11564, name: 'Crystal Ward', count: 4, bindOnPickup: true },
+    ],
+  },
+  'Libram of Rumination': {
+    questID: 4463, requiredGold: 30,
+    requirements: [
+      { id: 11732, name: 'Libram of Rumination', count: 1 },
+      { id: 11754, name: 'Black Diamond', count: 1 },
+      { id: 11752, name: 'Black Blood of the Tormented', count: 1 },
+      { id: 8424, name: 'Gizzard Gum', count: 1, bindOnPickup: true },
+    ],
+  },
+  'Libram of Constitution': {
+    questID: 4481, requiredGold: 30,
+    requirements: [
+      { id: 11733, name: 'Libram of Constitution', count: 1 },
+      { id: 11754, name: 'Black Diamond', count: 1 },
+      { id: 8411, name: 'Lung Juice Cocktail', count: 1, bindOnPickup: true },
+      { id: 11952, name: "Night Dragon's Breath", count: 4, bindOnPickup: true },
+    ],
+  },
+  'Libram of Rapidity': {
+    questID: 7483,
+    requirements: [
+      { id: 18332, name: 'Libram of Rapidity', count: 1 },
+      { id: 18335, name: 'Pristine Black Diamond', count: 1 },
+      { id: 14344, name: 'Large Brilliant Shard', count: 2 },
+      { id: 12938, name: 'Blood of Heroes', count: 2, bindOnPickup: true },
     ],
   },
 };
