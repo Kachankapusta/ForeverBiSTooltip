@@ -1,3 +1,8 @@
+## 0.1.6
+
+- Add missing exchange materials, gold costs, and item links for Lesser Arcanum of Tenacity, Lesser Arcanum of Rumination, Lesser Arcanum of Constitution, and Arcanum of Rapidity.
+- Preserve these arcanum requirements when automatically updating BiS data.
+
 ## 0.1.5
 
 - Show Shopping List tooltips only when hovering over an item or spell link.
