@@ -90,10 +90,14 @@ test('separates a quest turn-in from crafting and uses the item matching the eff
 
 test('imports only Pre-Raid variants and does not invent a main pick from list position', () => {
   const data = fixture();
-  delete data.result.pageContext.bisList['pre-raid'].gear.head[0].alternative;
+  const ctx = data.result.pageContext;
+  delete ctx.bisList['pre-raid'].gear.head[0].alternative;
+  ctx.bisList.t1 = { gear: { head: [{ id: 16866, alternative: false }] } };
+  ctx.gearData.push({ id: 16866, name: 'Helm of Might' });
   const page = normalizePage('fury-warrior', data);
   assert.deepEqual(Object.keys(page.stages), ['pre-raid', 'pre-raid-realistic']);
   assert.equal(page.stages['pre-raid'].slots.head[0].preferred, false);
+  assert.equal(page.items[16866], undefined);
 });
 
 test('rejects another expansion, unknown slots, broken IDs and missing referenced metadata', () => {

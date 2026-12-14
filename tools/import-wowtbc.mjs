@@ -205,7 +205,7 @@ export function normalizePage(slug, page, professionRecipes = new Map()) {
 
   for (const [key, value] of Object.entries(bis)) {
     if (!value?.gear) continue;
-    if (key !== 'pre-raid' && key !== 'pre-raid-realistic') throw new Error(`Unknown phase: ${slug}/${key}`);
+    if (key !== 'pre-raid' && key !== 'pre-raid-realistic') continue;
     const enchants = {};
     for (const [slotName, enchant] of Object.entries(value.enchants || {})) {
       if (!enchant) continue;
