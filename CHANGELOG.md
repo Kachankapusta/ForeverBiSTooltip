@@ -1,3 +1,8 @@
+## 0.1.7
+
+- Add T1 and automatically include new WowTBC phases for each specialization as they become available.
+- Show the Realistic switch for specializations and phases with a separate Realistic list.
+
 ## 0.1.6
 
 - Add missing exchange materials, gold costs, and item links for Lesser Arcanum of Tenacity, Lesser Arcanum of Rumination, Lesser Arcanum of Constitution, and Arcanum of Rapidity.

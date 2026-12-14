@@ -24,7 +24,6 @@ ns.Slots = {
     { id = "ranged", label = "Ranged" },
 }
 
-local stages = { { id = "pre-raid", label = "Pre-Raid" } }
 local specByID, slotByID = {}, {}
 local requested, owned, indexes = {}, {}, {}
 local qualityIDs = { poor = 0, common = 1, uncommon = 2, rare = 3, epic = 4, legendary = 5 }
@@ -40,11 +39,26 @@ function ns.GetSpec(id)
     return specByID[id]
 end
 
-function ns.GetStageLabel(id)
-    for _, stage in ipairs(stages) do
-        if stage.id == id then return ns.L[stage.label] end
+local function StageInfo(id)
+    if id == "pre-raid" then return -1, ns.L["Pre-Raid"] end
+
+    local key = id:lower()
+    local tier = key:match("^t(%d+)$")
+    if tier then return tonumber(tier), "T" .. tier end
+    local phase = key:match("^phase[-_ ]?(%d+)$")
+    if phase then return tonumber(phase), ns.L["Phase"] .. " " .. phase end
+    if id:match("^%d+$") then return tonumber(id), id end
+
+    if id:match("^[%l%d][%l%d_-]*$") then
+        local label = id:gsub("[-_]+", " "):gsub("^%l", string.upper):gsub(" %l", string.upper)
+        return math.huge, label
     end
-    return id
+    return math.huge, id
+end
+
+function ns.GetStageLabel(id)
+    local _, label = StageInfo(id)
+    return label
 end
 
 function ns.GetSlotLabel(id)
@@ -54,11 +68,21 @@ end
 function ns.GetStages(specID)
     local entry = ns.Lists[specID or ns.char.spec]
     local result = {}
-    for _, stage in ipairs(stages) do
-        if entry and entry.stages[stage.id] then
-            result[#result + 1] = { id = stage.id, label = ns.L[stage.label] }
+    if not entry then return result end
+
+    local order = {}
+    for id in pairs(entry.stages) do
+        local base = id:match("^(.+)%-realistic$")
+        if not base or not entry.stages[base] then
+            local rank, label = StageInfo(id)
+            order[id] = rank
+            result[#result + 1] = { id = id, label = label }
         end
     end
+    table.sort(result, function(left, right)
+        if order[left.id] ~= order[right.id] then return order[left.id] < order[right.id] end
+        return left.id < right.id
+    end)
     return result
 end
 

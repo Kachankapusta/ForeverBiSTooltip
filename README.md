@@ -4,7 +4,7 @@ Browse best-in-slot gear, enchants, and gems for **World of Warcraft: Forever**.
 
 ## Features
 
-- **Gear browser.** Filter recommendations by class, specialization, and phase. The bundled lists cover Pre-Raid and offer a Realistic variant where available. Resize the window to fit more alternatives in each row.
+- **Gear browser.** Filter recommendations by class, specialization, and phase. Browse Pre-Raid, T1, and other phases as WowTBC adds them. Realistic is available when WowTBC provides a variant for the selected specialization and phase. Resize the window to fit more alternatives in each row.
 - **BiS ranks in item tooltips.** See ranks grouped by class and specialization, with icons and an equipped or in-bags status when applicable. Show all ranks or limit the display to Top 1, Top 3, or Top 5. You can also filter to the selected specialization or show recommendations only while holding Ctrl.
 - **Enchants and gems.** See effects, crafting materials, and quest exchange requirements when available.
 - **Per-character Shopping List.** Check owned and required quantities using bag and bank counts, including bound materials and gold needed for exchanges. Use the plus and minus buttons to change how many sets you need. Hover over an item or spell link to see its game tooltip at the cursor.

@@ -84,7 +84,7 @@ prepare_notes() {
     if [[ -s "$notes" ]]; then
       printf '\n' >> "$notes"
     fi
-    printf '## Data update\n\n- Updated WoW Forever Pre-Raid and Realistic BiS recommendations from WowTBC on %s.\n' "$updated_at" >> "$notes"
+    printf '## Data update\n\n- Updated WoW Forever BiS recommendations from WowTBC on %s.\n' "$updated_at" >> "$notes"
   fi
   if [[ ! -s "$notes" ]]; then
     echo '::error::The release has no patch notes.'

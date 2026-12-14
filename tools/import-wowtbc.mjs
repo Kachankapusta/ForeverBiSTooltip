@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 export const SOURCE = 'https://wowtbc.gg';
 export const INDEX_PATH = '/warcraftforever/bis-list/';
+const LEVELING_STAGE = /^(?:level[-_ ]?)?(?:20|30|40|50)(?:-realistic)?$/i;
 const CLASSES = new Set(['DRUID', 'HUNTER', 'MAGE', 'PALADIN', 'PRIEST', 'ROGUE', 'SHAMAN', 'WARLOCK', 'WARRIOR']);
 const PROFESSIONS = ['enchanting', 'leatherworking', 'engineering'];
 const ARCANUM_ITEMS = new Map([
@@ -172,7 +173,7 @@ export function normalizePage(slug, page, professionRecipes = new Map()) {
   const available = new Map(context.gearData.map(item => [item.id, item]));
   const enchantByID = new Map((context.enchantsData || []).map(entry => [entry.id, entry]));
   const items = {};
-  const stages = {};
+  const stages = Object.create(null);
 
   function convertSlots(gear, stageID) {
     if (!gear || typeof gear !== 'object' || Array.isArray(gear)) throw new Error(`Missing gear: ${slug}/${stageID}`);
@@ -204,8 +205,7 @@ export function normalizePage(slug, page, professionRecipes = new Map()) {
   }
 
   for (const [key, value] of Object.entries(bis)) {
-    if (!value?.gear) continue;
-    if (key !== 'pre-raid' && key !== 'pre-raid-realistic') continue;
+    if (!value?.gear || LEVELING_STAGE.test(key)) continue;
     const enchants = {};
     for (const [slotName, enchant] of Object.entries(value.enchants || {})) {
       if (!enchant) continue;
@@ -277,7 +277,7 @@ export function lua(value) {
   if (typeof value === 'boolean') return String(value);
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   if (Array.isArray(value)) return '{' + value.map(lua).join(',') + '}';
-  if (value && typeof value === 'object') return '{' + Object.entries(value).map(([key, entry]) => `[${/^\d+$/.test(key) ? key : luaString(key)}]=${lua(entry)}`).join(',') + '}';
+  if (value && typeof value === 'object') return '{' + Object.entries(value).map(([key, entry]) => `[${luaString(key)}]=${lua(entry)}`).join(',') + '}';
   throw new Error('Unsupported Lua value');
 }
 

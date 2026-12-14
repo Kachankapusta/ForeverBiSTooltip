@@ -88,16 +88,38 @@ test('separates a quest turn-in from crafting and uses the item matching the eff
   ]);
 });
 
-test('imports only Pre-Raid variants and does not invent a main pick from list position', () => {
+test('imports named phases and only their supplied Realistic variants without inventing main picks', () => {
   const data = fixture();
   const ctx = data.result.pageContext;
   delete ctx.bisList['pre-raid'].gear.head[0].alternative;
-  ctx.bisList.t1 = { gear: { head: [{ id: 16866, alternative: false }] } };
+  const tier = { gear: { head: [{ id: 16866, alternative: false }] } };
+  Object.assign(ctx.bisList, {
+    t1: tier, t2: tier, 't2-realistic': ctx.bisList['pre-raid-realistic'],
+    phase1: tier, phase2: tier, phase3: tier, 'Naxxramas launch': tier, 60: tier,
+  });
   ctx.gearData.push({ id: 16866, name: 'Helm of Might' });
   const page = normalizePage('fury-warrior', data);
-  assert.deepEqual(Object.keys(page.stages), ['pre-raid', 'pre-raid-realistic']);
+  assert.deepEqual(Object.keys(page.stages), [
+    '60', 'pre-raid', 'pre-raid-realistic', 't1', 't2', 't2-realistic',
+    'phase1', 'phase2', 'phase3', 'Naxxramas launch',
+  ]);
+  assert.deepEqual(page.stages.t1.slots.head, [{ id: 16866, preferred: true }]);
+  assert.deepEqual(page.stages['t2-realistic'].slots.head, [{ id: 20521, preferred: true }]);
   assert.equal(page.stages['pre-raid'].slots.head[0].preferred, false);
-  assert.equal(page.items[16866], undefined);
+  assert.equal(page.items[16866].name, 'Helm of Might');
+  assert.match(renderDatabase(buildSnapshot([page])), /\["60"\]=\{\["slots"\]/);
+});
+
+test('skips the Level 20, 30, 40 and 50 brackets and leaves raid phase IDs intact', () => {
+  const data = fixture();
+  const { bisList } = data.result.pageContext;
+  const raid = { gear: { head: [12640] } };
+  Object.assign(bisList, {
+    20: raid, 'level-30': raid, level40: raid, 'Level 50': raid, 'level-50-realistic': raid,
+    phase20: raid, t30: raid,
+  });
+  const page = normalizePage('fury-warrior', data);
+  assert.deepEqual(Object.keys(page.stages), ['pre-raid', 'pre-raid-realistic', 'phase20', 't30']);
 });
 
 test('rejects another expansion, unknown slots, broken IDs and missing referenced metadata', () => {
