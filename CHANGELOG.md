@@ -1,6 +1,7 @@
 ## 0.1.8
 
 - Browse Pre-Raid, T1, and future WowTBC phases in the phase selector, with Realistic available for each specialization and phase that has a separate list.
+- Use a separate revision counter for data-only updates to each addon release.
 
 ## 0.1.7
 

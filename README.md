@@ -32,6 +32,10 @@ When opened from the gear browser or minimap, drag the Shopping List by its titl
 
 Open settings with the gear icon in the browser or under **Options → AddOns → Forever BiS Tooltip**. Choose whether the Shopping List opens automatically when you add an enchant or gem, closes with the gear browser, or shows only missing reagents. You can also reset the gear browser and Shopping List layouts from settings.
 
+## Versioning
+
+Addon releases use three numbers, for example `0.1.8`. They represent the major version, the release series, and code fixes. Updates that only change BiS data add a fourth number, starting at `01` for each addon release. For example, `0.1.8.02` is the second data-only update for `0.1.8`.
+
 ## Credits
 
 Recommendations come from [WowTBC.gg](https://wowtbc.gg/warcraftforever/bis-list/). The gear window shows the date of the bundled data.

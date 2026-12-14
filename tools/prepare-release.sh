@@ -43,7 +43,7 @@ is_data_update() {
 }
 
 prepare_notes() {
-  local data_commit code_commit previous_version updated_at
+  local data_commit code_commit previous_version updated_at previous_revision data_revision
   data_commit="$(git log -1 --first-parent --format=%H "$release_commit" -- Data.lua)"
   code_commit="$(git log -1 --first-parent --format=%H "$release_commit" -- CHANGELOG.md)"
   if [[ "$candidate" != "$code_commit" ]] && ! is_data_update "$data_commit"; then
@@ -80,10 +80,18 @@ prepare_notes() {
   fi
   if { [[ -z "$previous_tag" ]] || ! git merge-base --is-ancestor "$data_commit" "$previous_tag"; } && is_data_update "$data_commit"; then
     updated_at="$(TZ=Europe/Warsaw date --date="$(git show -s --format=%cI "$data_commit")" '+%Y-%m-%d %H:%M:%S (Europe/Warsaw, UTC%:z)')"
+    if [[ -n "${BACKFILL_TAG:-}" ]]; then
+      version="$version.$(git rev-list --count "$release_commit")"
+    elif [[ ! -s "$notes" ]]; then
+      previous_revision="${previous_tag#"v$version."}"
+      data_revision=1
+      if [[ "$previous_revision" =~ ^[0-9]+$ ]]; then
+        data_revision=$((10#$previous_revision + 1))
+      fi
+      printf -v version '%s.%02d' "$version" "$data_revision"
+    fi
     if [[ -s "$notes" ]]; then
       printf '\n' >> "$notes"
-    else
-      version="$version.$(git rev-list --count "$release_commit")"
     fi
     printf '## Data update\n\n- Updated WoW Forever BiS recommendations from WowTBC on %s.\n' "$updated_at" >> "$notes"
   fi

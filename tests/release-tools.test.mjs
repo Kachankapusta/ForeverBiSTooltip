@@ -37,7 +37,7 @@ test('refuses missing, duplicate and malformed database headers', () => {
 
 async function releaseFixture(t) {
   const directory = await mkdtemp(join(tmpdir(), 'fbt-release-test-'));
-  const zipPath = join(directory, 'ForeverBiSTooltip-0.1.1.zip');
+  const zipPath = join(directory, 'ForeverBiSTooltip-0.1.8.01.zip');
   const changelogPath = join(directory, 'changes.md');
   const zip = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x01]);
   const changelog = '# Database update\n';
@@ -46,7 +46,7 @@ async function releaseFixture(t) {
     await Promise.all([unlink(zipPath), unlink(changelogPath)]);
     await rmdir(directory);
   });
-  return { args: [zipPath, '0.1.1', changelogPath], zip, changelog };
+  return { args: [zipPath, '0.1.8.01', changelogPath], zip, changelog };
 }
 
 const env = { CURSEFORGE_PROJECT_ID: '42', CF_API_TOKEN: 'test-secret' };
@@ -65,11 +65,11 @@ test('sends the archive and markdown metadata as a Forever release', async t => 
     }
     assert.equal(options.method, 'POST');
     assert.deepEqual(JSON.parse(options.body.get('metadata')), {
-      changelog, changelogType: 'markdown', displayName: 'Forever BiS Tooltip 0.1.1',
+      changelog, changelogType: 'markdown', displayName: 'Forever BiS Tooltip 0.1.8.01',
       gameVersions: [23], releaseType: 'release',
     });
     const archive = options.body.get('file');
-    assert.equal(archive.name, 'ForeverBiSTooltip-0.1.1.zip');
+    assert.equal(archive.name, 'ForeverBiSTooltip-0.1.8.01.zip');
     assert.deepEqual(Buffer.from(await archive.arrayBuffer()), zip);
     return Response.json({ id: 144 });
   });
