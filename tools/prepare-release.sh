@@ -79,10 +79,11 @@ prepare_notes() {
     exit 1
   fi
   if { [[ -z "$previous_tag" ]] || ! git merge-base --is-ancestor "$data_commit" "$previous_tag"; } && is_data_update "$data_commit"; then
-    version="$version.$(git rev-list --count "$release_commit")"
     updated_at="$(TZ=Europe/Warsaw date --date="$(git show -s --format=%cI "$data_commit")" '+%Y-%m-%d %H:%M:%S (Europe/Warsaw, UTC%:z)')"
     if [[ -s "$notes" ]]; then
       printf '\n' >> "$notes"
+    else
+      version="$version.$(git rev-list --count "$release_commit")"
     fi
     printf '## Data update\n\n- Updated WoW Forever BiS recommendations from WowTBC on %s.\n' "$updated_at" >> "$notes"
   fi

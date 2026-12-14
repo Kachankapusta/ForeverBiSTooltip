@@ -1,3 +1,7 @@
+## 0.1.8
+
+- Browse Pre-Raid, T1, and future WowTBC phases in the phase selector, with Realistic available for each specialization and phase that has a separate list.
+
 ## 0.1.7
 
 - Add T1 and automatically include new WowTBC phases for each specialization as they become available.
