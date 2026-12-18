@@ -1,7 +1,7 @@
 local _, ns = ...
 
 local markers = {}
-local separateTooltips, clampBottoms = {}, {}
+local separateTooltips = {}
 local widthReady, matchingWidths = {}, {}
 local initialized = false
 local specIcons = {
@@ -138,30 +138,49 @@ local function HideSeparate(source)
         widthReady[tooltip] = nil
         tooltip:Hide()
     end
-
-    local clamp = clampBottoms[source]
-    if clamp and not (source.IsForbidden and source:IsForbidden()) then
-        local left, right, top, bottom = source:GetClampRectInsets()
-        if Number(left) and Number(right) and Number(top) and Number(bottom) then
-            if math.abs(bottom - clamp.applied) < 0.01 then
-                source:SetClampRectInsets(left, right, top, clamp.original)
-            end
-            clampBottoms[source] = nil
-        end
-    end
 end
 
-local function ClampSeparate(source, tooltip)
-    if (source.IsForbidden and source:IsForbidden()) or not source.GetClampRectInsets or not source.SetClampRectInsets then return end
-    local left, right, top, bottom = source:GetClampRectInsets()
-    local height = tooltip:GetHeight()
-    local scale = tooltip:GetScale()
-    if Number(left) and Number(right) and Number(top) and Number(bottom) and Number(height) and Number(scale) and height > 0 then
-        local clamp = clampBottoms[source]
-        local original = clamp and math.abs(bottom - clamp.applied) < 0.01 and clamp.original or bottom
-        local applied = original - height * scale - 2
-        clampBottoms[source] = { original = original, applied = applied }
-        if math.abs(bottom - applied) >= 0.01 then source:SetClampRectInsets(left, right, top, applied) end
+local function PositionSeparate(source, tooltip)
+    if source.IsForbidden and source:IsForbidden() then return end
+    local sourcePoint = source:GetPoint(1)
+    local left = not Secret(sourcePoint) and type(sourcePoint) == "string" and sourcePoint:find("LEFT", 1, true)
+    local side = left and "LEFT" or "RIGHT"
+    local point, relativePoint, x, y = "TOP" .. side, "BOTTOM" .. side, 0, -2
+
+    if UIParent then
+        local sourceScale, tooltipScale, screenScale = source:GetEffectiveScale(), tooltip:GetEffectiveScale(), UIParent:GetEffectiveScale()
+        local bottom, top = source:GetBottom(), source:GetTop()
+        local screenBottom, screenTop, height = UIParent:GetBottom(), UIParent:GetTop(), tooltip:GetHeight()
+        if Number(sourceScale) and Number(tooltipScale) and Number(screenScale) and Number(bottom) and Number(top)
+            and Number(screenBottom) and Number(screenTop) and Number(height) then
+            local gap = 2 * tooltipScale
+            local below = bottom * sourceScale - screenBottom * screenScale
+            local above = screenTop * screenScale - top * sourceScale
+            local needed = height * tooltipScale + gap
+            if below < needed then
+                if above > below then point, relativePoint, y = "BOTTOM" .. side, "TOP" .. side, 2 end
+                if above < needed then
+                    local sourceLeft, sourceRight = source:GetLeft(), source:GetRight()
+                    local screenLeft, screenRight, width = UIParent:GetLeft(), UIParent:GetRight(), tooltip:GetWidth()
+                    if Number(sourceLeft) and Number(sourceRight) and Number(screenLeft) and Number(screenRight) and Number(width) then
+                        local leftSpace = sourceLeft * sourceScale - screenLeft * screenScale
+                        local rightSpace = screenRight * screenScale - sourceRight * sourceScale
+                        local neededWidth = width * tooltipScale + gap
+                        if rightSpace >= neededWidth and rightSpace >= leftSpace then
+                            point, relativePoint, x, y = "TOPLEFT", "TOPRIGHT", 2, 0
+                        elseif leftSpace >= neededWidth then
+                            point, relativePoint, x, y = "TOPRIGHT", "TOPLEFT", -2, 0
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    local oldPoint, oldSource, oldRelativePoint = tooltip:GetPoint(1)
+    if oldPoint ~= point or oldSource ~= source or oldRelativePoint ~= relativePoint then
+        tooltip:ClearAllPoints()
+        tooltip:SetPoint(point, source, relativePoint, x, y)
     end
 end
 
@@ -198,7 +217,7 @@ end
 local function UpdateSeparate(source, tooltip)
     if matchingWidths[tooltip] then return end
     MatchSeparateWidth(source, tooltip)
-    ClampSeparate(source, tooltip)
+    PositionSeparate(source, tooltip)
 end
 
 local function PrepareSeparate(source)
@@ -207,10 +226,18 @@ local function PrepareSeparate(source)
         local name = source == GameTooltip and "ForeverBiSTooltipGameTooltip" or "ForeverBiSTooltipItemRefTooltip"
         tooltip = CreateFrame("GameTooltip", name, source, "GameTooltipTemplate")
         tooltip:EnableMouse(false)
-        tooltip:SetClampedToScreen(false)
+        tooltip:SetClampedToScreen(true)
         tooltip:HookScript("OnShow", function(self) UpdateSeparate(source, self) end)
         tooltip:HookScript("OnSizeChanged", function(self)
             if self:IsShown() then UpdateSeparate(source, self) end
+        end)
+        local positionElapsed = 0
+        tooltip:HookScript("OnUpdate", function(self, elapsed)
+            positionElapsed = positionElapsed + elapsed
+            if positionElapsed >= 0.1 then
+                positionElapsed = 0
+                PositionSeparate(source, self)
+            end
         end)
         separateTooltips[source] = tooltip
     end
@@ -220,9 +247,7 @@ local function PrepareSeparate(source)
     if tooltip.SetMinimumWidth then tooltip:SetMinimumWidth(0) end
     tooltip:ClearLines()
     tooltip:ClearAllPoints()
-    local point = source:GetPoint(1)
-    local left = not Secret(point) and type(point) == "string" and point:find("LEFT", 1, true)
-    tooltip:SetPoint(left and "TOPLEFT" or "TOPRIGHT", source, left and "BOTTOMLEFT" or "BOTTOMRIGHT", 0, -2)
+    PositionSeparate(source, tooltip)
     return tooltip
 end
 

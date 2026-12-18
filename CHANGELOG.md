@@ -1,3 +1,8 @@
+## 0.1.10
+
+- Fix an issue where a separate BiS tooltip could move the default item tooltip off-screen.
+- Keep the separate tooltip within the screen bounds, moving it above or alongside the item tooltip when there is insufficient space below.
+
 ## 0.1.9
 
 - Show accurate BiS ranks for every available phase and Realistic list, regardless of the phase and Realistic setting selected in the gear browser.
