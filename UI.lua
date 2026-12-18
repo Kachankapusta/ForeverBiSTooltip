@@ -630,6 +630,8 @@ local function RegisterSettings()
     settingsCategory, layout = Settings.RegisterVerticalLayoutCategory("Forever BiS Tooltip")
     AddSettingsHeading(layout, "Tooltip")
     RegisterSetting("tooltip", "Show tooltip", true, "Adds BiS recommendations to item tooltips.")
+    RegisterSetting("separateTooltip", "Separate BiS tooltip", true,
+        "Shows BiS recommendations in a separate tooltip below the item tooltip.")
     RegisterSetting("allSpecs", "Only selected spec", true,
         "Choose a specialization in the window; tooltip filtering follows this selection.", true)
     RegisterSetting("ctrlOnly", "Ctrl only", false, "Adds BiS recommendations only while Ctrl is held.")

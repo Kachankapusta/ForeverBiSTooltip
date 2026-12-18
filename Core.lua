@@ -25,7 +25,8 @@ ns.Slots = {
 }
 
 local specByID, slotByID = {}, {}
-local requested, owned, indexes = {}, {}, {}
+local requested, owned = {}, {}
+local itemIndex
 local qualityIDs = { poor = 0, common = 1, uncommon = 2, rare = 3, epic = 4, legendary = 5 }
 
 for _, spec in ipairs(ns.Specs) do specByID[spec.id] = spec end
@@ -41,6 +42,12 @@ end
 
 local function StageInfo(id)
     if id == "pre-raid" then return -1, ns.L["Pre-Raid"] end
+
+    local base = id:match("^(.+)%-realistic$")
+    if base then
+        local rank, label = StageInfo(base)
+        return rank, label .. " (" .. ns.L["Realistic"] .. ")"
+    end
 
     local key = id:lower()
     local tier = key:match("^t(%d+)$")
@@ -65,15 +72,12 @@ function ns.GetSlotLabel(id)
     return ns.L[slotByID[id] and slotByID[id].label or id]
 end
 
-function ns.GetStages(specID)
-    local entry = ns.Lists[specID or ns.char.spec]
+local function SortStages(stages, includeRealistic)
     local result = {}
-    if not entry then return result end
-
     local order = {}
-    for id in pairs(entry.stages) do
+    for id in pairs(stages) do
         local base = id:match("^(.+)%-realistic$")
-        if not base or not entry.stages[base] then
+        if includeRealistic or not base or not stages[base] then
             local rank, label = StageInfo(id)
             order[id] = rank
             result[#result + 1] = { id = id, label = label }
@@ -84,6 +88,24 @@ function ns.GetStages(specID)
         return left.id < right.id
     end)
     return result
+end
+
+function ns.GetStages(specID, includeRealistic)
+    local entry = ns.Lists[specID or ns.char.spec]
+    return entry and SortStages(entry.stages, includeRealistic) or {}
+end
+
+local allStages
+
+function ns.GetAllStages()
+    if not allStages then
+        local stages = {}
+        for _, entry in pairs(ns.Lists) do
+            for id in pairs(entry.stages) do stages[id] = true end
+        end
+        allStages = SortStages(stages, true)
+    end
+    return allStages
 end
 
 function ns.HasRealistic(specID)
@@ -154,13 +176,12 @@ function ns.OrderedEntries(entries)
     return entries
 end
 
-local function Index(stageID, realistic)
-    local key = stageID .. (realistic and ":realistic" or ":normal")
-    if indexes[key] then return indexes[key] end
+local function Index()
+    if itemIndex then return itemIndex end
     local index = {}
     for _, spec in ipairs(ns.Specs) do
-        local list = ns.GetList(spec.id, stageID, realistic)
-        if list then
+        for _, stage in ipairs(ns.GetStages(spec.id, true)) do
+            local list = ns.Lists[spec.id].stages[stage.id]
             local matches = {}
             for _, slot in ipairs(ns.Slots) do
                 local entries = list.slots[slot.id]
@@ -169,7 +190,7 @@ local function Index(stageID, realistic)
                     if match then
                         match.rank = math.min(match.rank, rank)
                     else
-                        match = { spec = spec, rank = rank }
+                        match = { spec = spec, stage = stage.id, rank = rank }
                         matches[entry.id] = match
                         index[entry.id] = index[entry.id] or {}
                         index[entry.id][#index[entry.id] + 1] = match
@@ -178,13 +199,13 @@ local function Index(stageID, realistic)
             end
         end
     end
-    indexes[key] = index
+    itemIndex = index
     return index
 end
 
 function ns.GetMatches(itemID)
     if Secret(itemID) or type(itemID) ~= "number" then return {} end
-    local matches = Index(ns.char.stage, ns.char.realistic)[itemID] or {}
+    local matches = Index()[itemID] or {}
     if ns.db.allSpecs then return matches end
     local result = {}
     for _, match in ipairs(matches) do
@@ -243,7 +264,7 @@ local function Initialize()
     if type(ForeverBiSTooltipCharDB) ~= "table" then ForeverBiSTooltipCharDB = {} end
     ns.db, ns.char = ForeverBiSTooltipDB, ForeverBiSTooltipCharDB
     for key, value in pairs({
-        tooltip = true, allSpecs = false, ctrlOnly = false, minimap = true,
+        tooltip = true, separateTooltip = true, allSpecs = false, ctrlOnly = false, minimap = true,
         shoppingAutoOpen = true, shoppingMissingOnly = false, shoppingCloseWithMain = true,
     }) do
         if type(ns.db[key]) ~= "boolean" then ns.db[key] = value end

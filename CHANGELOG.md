@@ -1,3 +1,9 @@
+## 0.1.9
+
+- Show accurate BiS ranks for every available phase and Realistic list, regardless of the phase and Realistic setting selected in the gear browser.
+- Display a compact phase-by-phase rank table grouped by class and specialization, with abbreviated phase headings and dashes for missing or filtered ranks.
+- Enable a separate BiS tooltip below the item tooltip by default for new and existing users. Match its width to the item tooltip and allow switching back to inline display in the addon settings.
+
 ## 0.1.8
 
 - Browse Pre-Raid, T1, and future WowTBC phases in the phase selector, with Realistic available for each specialization and phase that has a separate list.
